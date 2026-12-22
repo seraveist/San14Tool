@@ -57,7 +57,16 @@ def coexist(chrome, url, image=None, local=True):
                 def wait(code):
                     end=time.monotonic()+30
                     while time.monotonic()<end:
-                        if js(code):return
+                        try:
+                            if js(code):return
+                        except RuntimeError as exc:
+                            # A legacy redirect can replace the document during this read.
+                            # Retry only the readiness probe, never clicks or save operations.
+                            problem=exc.args[0]
+                            if not isinstance(problem,dict) or problem.get('code')!=-32000 or problem.get('message') not in (
+                                'Inspected target navigated or closed','Execution context was destroyed.',
+                                'Cannot find context with specified id'):
+                                raise
                         time.sleep(.12)
                     raise AssertionError((code,js('document.body.innerText.slice(-1500)')))
 
