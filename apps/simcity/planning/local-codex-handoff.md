@@ -23,7 +23,7 @@ git diff --stat ff4b7a4 -- docs tests
 
 ## 2. 재현 명령
 
-Node.js 22 이상에서 실행한다. [저장소 자동 검사](../.github/workflows/test.yml)는 Node 22와 Python 3.12, websockets 15.0.1, Chrome 조합이다. 일반 웹 실행과 공개 검사는 게임을 켤 필요가 없다.
+단독 지도는 Node.js 22 이상에서 실행한다. [통합 저장소 자동 검사](../../../.github/workflows/pages.yml)는 Node 24와 Python 3.12, websockets 15.0.1, Chrome 조합이다. 일반 웹 실행과 공개 검사는 게임을 켤 필요가 없다.
 
 ```powershell
 node --test tests/*.test.mjs
