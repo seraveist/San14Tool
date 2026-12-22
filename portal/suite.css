@@ -10,6 +10,7 @@ input,textarea{caret-color:var(--st-sea)}
 #content:focus{outline:none}
 .suite-sr,.suite-skip:not(:focus){position:absolute;width:1px;height:1px;clip-path:inset(50%);padding:0;overflow:hidden;white-space:nowrap}
 .suite-skip:focus{position:fixed;top:6px;left:6px;background:white;color:var(--st-ink);padding:10px;z-index:200}
+.suite-warning{background:#fff1e3;color:#81391f;padding:9px 3%;font-size:.94rem}
 .suite-bar{background:var(--st-ink);color:white;font:16px/1.5 var(--st-text);word-break:keep-all}
 .suite-inner,.suite-nav,.suite-brand,.suite-tools{display:flex;align-items:center}
 .suite-inner{width:min(1360px,94%);margin:auto;gap:clamp(18px,4vw,66px);min-height:61px}
@@ -26,6 +27,8 @@ input,textarea{caret-color:var(--st-sea)}
 .suite-tools #storage{font-size:.86rem;color:#c1d7e3}
 .suite-bar[data-section="simcity"] .suite-inner{width:min(1644px,95.6%)}
 .suite-bar :focus-visible{outline:2px solid white;outline-offset:-2px}
+.suite-bar .suite-brand:hover{color:var(--st-mint)}
+.suite-nav a:active{background:#223f5c}
 @media(max-width:830px){
   .suite-inner{gap:16px}
   .suite-tools{gap:12px}
@@ -41,3 +44,39 @@ input,textarea{caret-color:var(--st-sea)}
   .suite-tools,.suite-tools button{font-size:.85rem}
 }
 @media print{.suite-bar{display:none}}
+
+/* Match the dispatch desk without altering the map's terrain or route colors. */
+.suite-bar[data-section="simcity"] ~ main{font-variant-numeric:tabular-nums;word-break:keep-all}
+.suite-bar ~ main .panel-block h2{font-size:1.25rem}
+.suite-bar ~ main .fields select{min-height:38px;font-size:.91rem;border-color:#93aabe}
+.suite-bar ~ main .new-route .primary{min-height:42px}
+.suite-bar ~ main .panel-block :is(.muted,.unit-settings,.comparison){font-size:.83rem;line-height:1.55}
+.suite-bar ~ main .panel-block .fields label{font-size:.83rem}
+.suite-bar ~ main .panel-block button{border-radius:6px}
+.suite-bar ~ main .plan-actions button{min-height:40px}
+.suite-bar ~ main #unitSettings>summary{font-size:.9rem;color:#136662}
+.suite-bar ~ main #routes button[aria-pressed=true]{border-color:#136662}
+.suite-bar ~ main .jump input::placeholder{color:#536b82}
+.suite-bar ~ main .jump input{width:128px}
+.suite-bar ~ main .jump button{color:#136662}
+.suite-bar ~ main .atlas .map-footer{color:#344e67}
+.suite-bar ~ main .route-block .primary:disabled{opacity:1;color:#556c7e;background:#e4ebef;border-color:#cad6df}
+.suite-bar ~ main .panel-block button:disabled{opacity:1;color:#687889}
+@media(max-width:720px){
+  /* The two-row utility header needs one less row in the tile action sheet. */
+  .suite-bar ~ main #buildMenu{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .suite-bar ~ main .map-wrap{height:clamp(290px,min(53svh,100svh - 390px),510px)}
+  .suite-bar ~ main .atlas-head{gap:6px}
+  .suite-bar ~ main .atlas-head h2{font-size:1rem}
+  .suite-bar ~ main .jump input{width:104px;flex:0 1 104px}
+  .suite-bar ~ main .jump input,.suite-bar ~ main .jump button{font-size:.83rem}
+  .suite-bar ~ main .fields select,.suite-bar ~ main .plan-actions button{min-height:44px}
+  .suite-bar ~ main .unit-settings>summary{min-height:44px;padding-block:10px}
+  .suite-bar ~ main .check{min-height:44px}
+}
+@media(max-width:410px){
+  .suite-bar ~ main .jump label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media(max-width:360px){
+  .suite-bar ~ main .jump input{flex-basis:96px;width:96px}
+}

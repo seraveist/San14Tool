@@ -1,8 +1,25 @@
+// Surface the failed-save state even when the compact header omits its status.
+const statusTag=document.getElementById('storage');
+if(statusTag){
+  const warning=document.createElement('div');
+  warning.className='suite-warning';
+  warning.setAttribute('role','alert');
+  warning.textContent='명단을 이 탭에서만 보관 중입니다. 이동하기 전에 명단을 복사해 두세요.';
+  document.querySelector('.suite-bar').after(warning);
+  const update=()=>warning.hidden=statusTag.textContent!=='탭에서만 저장';
+  new MutationObserver(update).observe(statusTag,{childList:true});
+  update();
+}
 // A saved draft can be reopened after navigation. Warn if this tab is its only copy.
 document.addEventListener('click',e=>{
   const link=e.target.closest('a[href]');
   if(!link||e.defaultPrevented||link.target==='_blank'||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const url=new URL(link.href);
+  if(link.classList.contains('suite-skip')){
+    e.preventDefault();
+    document.getElementById('content').focus();
+    return;
+  }
   if(url.pathname===location.pathname&&url.search===location.search){
     if(link.id==='mapLink'){e.preventDefault();document.getElementById('map')?.focus();}
     return;
@@ -13,9 +30,17 @@ document.addEventListener('click',e=>{
     : visible('progress')?'편성 계산을 중단하고 이동할까요?':'';
   if(message&&!confirm(message))e.preventDefault();
 },true);
-// Restoring a previous page from browser history must not revive an older map.
+// Keep unsaved UI state (undo, selection and scroll position) when data did not change.
+function snapshot(){
+  const page=document.querySelector('.suite-bar').dataset.section;
+  const keys=page==='simcity'?['san14-simcity:public-world:v2']:
+    page==='affinity'?['san14:dispatch:v21.1:01','san14:dispatch:v21.1:06','san14:dispatch:v21.1:scene']:[];
+  try{return JSON.stringify(keys.map(key=>localStorage.getItem(key)))}catch{return null}
+}
+let previous;
+window.addEventListener('pagehide',()=>{previous=snapshot()});
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
   if(document.getElementById('storageWarning')?.hidden===false||document.getElementById('storage')?.textContent==='탭에서만 저장')return;
-  location.reload();
+  if(previous!==snapshot()||document.querySelector('.suite-bar').dataset.section==='home')location.reload();
 });

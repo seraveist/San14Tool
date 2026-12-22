@@ -14,6 +14,7 @@ a{color:var(--st-sea);text-underline-offset:4px}
 .heading a{font-size:.94rem;font-weight:700;text-decoration:none;display:flex;gap:8px;align-items:center;min-height:34px}
 .heading a:after{content:"";width:7px;height:7px;transform:rotate(45deg);border-top:2px solid;border-right:2px solid}
 .heading a:hover{text-decoration:underline}
+.lookup .heading a,.tasks .heading a{min-height:40px}
 p{margin:12px 0 20px;line-height:1.7;color:var(--st-muted)}
 small,.ranking,footer{color:var(--st-muted);font-size:.9rem}
 button,input,select{font:inherit;color:inherit;border:1px solid #93aabe;border-radius:6px;background:white;padding:8px 14px;min-height:42px}

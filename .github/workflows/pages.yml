@@ -30,7 +30,7 @@ jobs:
         working-directory: apps/simcity
         run: node --test tests/*.test.mjs
       - run: node scripts/build.mjs
-      - name: Navigation, saved plans, officer transfer and map interactions
+      - name: Navigation, independent saves and map interactions
         run: python scripts/test-site.py --chrome /usr/bin/google-chrome
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

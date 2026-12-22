@@ -2,7 +2,7 @@
 
 토성·철쇄 등 시설을 지도에 배치해 어느 길이 막히고 출진 경로가 어디로 돌아가는지 확인하는 한국어 웹 시뮬레이터입니다.
 
-**[건설 지도 열기](https://seraveist.github.io/SAN14-Simcity/)**
+**[건설 지도 열기](https://seraveist.github.io/San14Tool/simcity/)** · [통합 운영 안내](../../README.md)
 
 전국의 **51개 도시와 343개 지역**이 열립니다. 새 계획은 당읍·강도의 검증용 토성 5개를 모두 제외한 지도에서 시작합니다. 기존 파일과 작업 중인 자동 저장본은 저장된 시설을 유지합니다.
 
@@ -47,4 +47,4 @@
 - [기획과 화면 동작](planning/design.md)
 - [기초자료와 데이터 형식](planning/data.md)
 
-웹 파일은 `docs/`에 있습니다. 저장소 루트에서 `python -m http.server 8000 --directory docs`를 실행해 로컬에서 확인할 수 있습니다. GitHub Pages의 게시 소스는 `main` 브랜치의 `/docs`입니다.
+지도 단독 소스는 이 폴더의 `docs/`입니다. 통합본은 저장소 루트에서 `node scripts/build.mjs`로 생성합니다. [인수인계](../../planning/handoff.md)에서 통합 후 작업 경로를 확인하세요.

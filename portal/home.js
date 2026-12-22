@@ -33,7 +33,8 @@ $('sort').onchange=$('query').oninput=()=>{page=0;paint()};
 $('lookupForm').onsubmit=e=>{
   e.preventDefault();
   const exact=matches.find(r=>r[1]===$('query').value.trim());
-  if(matches.length===1||exact) location.href=officer((exact||matches[0])[0]);
+  const ambiguous=exact&&matches.some(r=>r[1].startsWith(exact[1]+'('));
+  if(matches.length===1||(exact&&!ambiguous)) location.href=officer((exact||matches[0])[0]);
   else if(matches.length) $('rows').querySelector('a').focus();
   else $('query').focus();
 };
@@ -46,6 +47,8 @@ try{
   const draft=JSON.parse(localStorage.getItem(prefix+scene)||'null');
   if(scene==='06')$('sceneName').textContent='한중쟁탈전';
   if(draft?.text?.trim())$('rosterHint').textContent='저장한 명단 이어서 편성';
+}catch{}
+try{
   const map=JSON.parse(localStorage.getItem('san14-simcity:public-world:v2')||'null');
   if(map?.routes?.length||map?.plan?.length)$('mapHint').textContent='저장한 배치 · 경로 '+map.routes.length+'개';
 }catch{}

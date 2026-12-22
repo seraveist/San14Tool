@@ -119,7 +119,28 @@ def coexist(chrome, url, image=None, local=True):
                     wait("location.pathname==='/San14Tool/simcity/' && document.getElementById('originCity')?.options.length===51")
                     route()
                     print("Old bookmarks retained their destination, query and fragment",flush=True)
-                # Additional integration checks
+                # Only the active application may update its own saves.
+                go('/San14Tool/affinity/',"!!document.getElementById('roster')")
+                restore()
+                js("document.getElementById('scene').value='06';document.getElementById('scene').dispatchEvent(new Event('change'))")
+                wait("document.getElementById('progress').hidden && localStorage.getItem('san14:dispatch:v21.1:scene')==='06'")
+                js("document.getElementById('scene').value='01';document.getElementById('scene').dispatchEvent(new Event('change'))")
+                restore()
+                assert js("localStorage.getItem('san14-simcity:public-world:v2')")==initial
+                assert js("document.getElementById('mapLink').getAttribute('href')==='../simcity/'")
+                before=js("localStorage.getItem('san14:dispatch:v21.1:01')")
+                js("document.getElementById('mapLink').click()")
+                wait("location.pathname==='/San14Tool/simcity/' && document.querySelector('#routes small')?.textContent==='38칸'")
+                assert js("!location.search && !location.hash && localStorage.getItem('san14:dispatch:v21.1:01')") ==before
+                size(390)
+                go('/San14Tool/affinity/#dex?id=147',"document.querySelector('#dxDetail')?.innerText.includes('관우')")
+                shot('detail')
+                for w in (390,320,768):
+                    size(w)
+                    go('/San14Tool/affinity/',"!!document.getElementById('roster')")
+                    restore()
+                    shot('formation')
+                print("Independent map, rosters, scenarios, mobile views OK",flush=True)
         finally:
             proc.terminate()
             proc.wait(timeout=10)
