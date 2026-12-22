@@ -8,7 +8,7 @@ export function mapPreview(){
   const world=JSON.parse(readFileSync('apps/simcity/docs/data/world.json'));
   const board=openWorld(world);
   const {tiles}=new Pathfinder(board).route(23037,22195,[],world.referenceWalls);
-  const point=t=>[240+(t%220-176)*10,72+(Math.floor(t/220)-.5*(t%2)-103)*11.55];
+  const point=t=>[240+(t%220-176)*10,87+(Math.floor(t/220)-.5*(t%2)-103)*11.55];
   const paths=new Map();
   for(let x=151;x<=201;x++)for(let y=96;y<=111;y++){
     const t=x+220*y, [u,v]=point(t),color=land[board.data.tiles[t][0]]||'#c1cbb9';
