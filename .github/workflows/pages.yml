@@ -1,0 +1,51 @@
+name: San14Tool
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: san14tool-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install websockets==15.0.1
+      - name: Check calculation files
+        run: node scripts/verify-engines.mjs
+      - name: Affinity
+        working-directory: apps/affinity
+        run: node --test --test-concurrency=3 test/*.cjs
+      - name: Simcity
+        working-directory: apps/simcity
+        run: node --test tests/*.test.mjs
+      - run: node scripts/build.mjs
+      - name: Navigation, saved plans, officer transfer and map interactions
+        run: python scripts/test-site.py --chrome /usr/bin/google-chrome
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _site
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
