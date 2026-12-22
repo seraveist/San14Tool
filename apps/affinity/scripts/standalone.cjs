@@ -6,9 +6,10 @@ const worker=read("worker.js").replace(/importScripts\((.*?)\);/,(_,args)=>
   JSON.parse("["+args+"]").map(file=>file==="data.js"?"":read(file)).join("\n;\n"));
 if(/<\/script/i.test(worker+read("data.js")))throw Error("Script closing tag in source");
 const makeWorker=`
+let solverBlob;
 function offlineWorker(){
-  const code='self.window=self;\\n'+document.getElementById('officer-data').textContent+'\\n'+document.getElementById('solver').textContent;
-  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  solverBlob??=new Blob(['self.window=self;\\n',document.getElementById('officer-data').textContent,'\\n',document.getElementById('solver').textContent],{type:'text/javascript'});
+  const url=URL.createObjectURL(solverBlob);
   try{return new Worker(url);}finally{URL.revokeObjectURL(url);}
 }
 `;

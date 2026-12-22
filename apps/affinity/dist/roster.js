@@ -8,6 +8,8 @@ const labels=Object.fromEntries(Object.keys(officers).map(k=>{
   return [k,n+(ids.length>1?"("+(ids.indexOf(+k)+1)+")":"")];
 }));
 const who=id=>labels[id]||"—",names=ids=>ids.map(who).join(" · ");
+// Keep a disambiguating number intact when the name needs two lines.
+const displayName=id=>who(id).replace(/(\(\d+\))$/,'<wbr><span class="nameNumber">$1</span>');
 const tokens=text=>text.normalize("NFC").trim().split(/[\s,，、;；·]+/).filter(Boolean);
 const scene=$("scene"),count=$("count"),mode=$("mode"),cap=$("cap"),roster=$("roster"),lookup=$("lookup");
 for(let n=1;n<=10;n++)count.add(new Option(n+"집단",n));
@@ -53,20 +55,32 @@ function problem(q){
 }
 let textMode=true,cleared=null,matchLimit=30;
 const koSort=new Intl.Collator("ko",{numeric:true});
-const rosterOrder=Object.keys(labels).map(Number).sort((a,b)=>
-  officers[b].stats.leadership-officers[a].stats.leadership||koSort.compare(who(a),who(b)));
+let rosterOrder;
+const searchIndex=new Map();
 function scenarioTraits(i){
   const o=officers[i];
   return scene.value==="01"&&o.preEventTraits?o.preEventTraits:o.traits;
 }
+function officerFields(){
+  // Tokens contain no whitespace. A newline keeps adjacent fields from matching as one.
+  if(!searchIndex.has(scene.value)){
+    const fields=new Map();
+    for(const i of rosterOrder){
+      const o=officers[i];
+      fields.set(i,[who(i),o.jpName,...scenarioTraits(i).map(t=>t.name),...o.formations.map(f=>f.ko)].join("\n"));
+    }
+    searchIndex.set(scene.value,fields);
+  }
+  return searchIndex.get(scene.value);
+}
 function searchOfficers(raw){
+  rosterOrder??=Object.keys(labels).map(Number).sort((a,b)=>
+    officers[b].stats.leadership-officers[a].stats.leadership||koSort.compare(who(a),who(b)));
   const words=raw.normalize("NFC").trim().replace(/（/g,"(").replace(/）/g,")").split(/\s+/).filter(Boolean);
   if(!words.length)return rosterOrder;
-  const matches=rosterOrder.filter(i=>{
-    const officer=officers[i];
-    return words.every(q=>/^#?\d+$/.test(q)?Number(q.replace(/^#/,""))===i:
-      who(i).includes(q)||officer.jpName?.includes(q)||scenarioTraits(i).some(t=>t.name.includes(q))||officer.formations.some(f=>f.ko?.includes(q)));
-  });
+  const fields=officerFields();
+  const terms=words.map(q=>/^#?\d+$/.test(q)?Number(q.replace(/^#/,"")):q);
+  const matches=rosterOrder.filter(i=>terms.every(q=>typeof q==="number"?i===q:fields.get(i).includes(q)));
   const rank=i=>who(i)===words[0]?0:who(i).startsWith(words[0])?1:2;
   return matches.sort((a,b)=>rank(a)-rank(b));
 }
@@ -76,17 +90,39 @@ function showEditor(open,focus=true){
     const r=readRoster();
     textMode=!r.ids.length||!!r.issues.length;
     refreshRoster();
+    if(!searchIndex.has(scene.value))window.requestIdleCallback?.(()=>{
+      if(!$("editor").hidden)officerFields();
+    });
     if(focus)(textMode?roster:lookup).focus({preventScroll:true});
   }
 }
 function resultButton(i,k,owned){
   const op=k>=0?"선택":owned?"보유":"추가";
-  return '<button type="button" class="resultBtn" data-choice="'+i+'" data-pos="'+k+'" aria-label="'+who(i)+' '+op+'" '+(owned&&k<0?'disabled':'')+'><strong>'+who(i)+'</strong><span>#'+i+'</span><span>'+stats(i)+'</span><b>'+op+'</b></button>';
+  return '<button type="button" class="resultBtn" data-choice="'+i+'" data-pos="'+k+'" aria-label="'+who(i)+' '+op+'" '+(owned&&k<0?'disabled':'')+'><strong>'+displayName(i)+'</strong><span>#'+i+'</span><span>'+stats(i)+'</span><b>'+op+'</b></button>';
 }
-function findMatches(){
-  const ids=new Set(readRoster().ids),choices=searchOfficers(lookup.value);
+let lastLookup,visibleChoices;
+function findMatches(owned=readRoster().ids){
+  const key=scene.value+"|"+lookup.value;
+  if(lastLookup?.key!==key)lastLookup={key,choices:searchOfficers(lookup.value)};
+  const ids=new Set(owned),choices=lastLookup.choices;
+  const visible=choices.slice(0,matchLimit);
+  // Editing the roster usually affects just one button. Keep focus and scroll position.
+  const buttons=visibleChoices===choices&&$("matches").firstElementChild?
+    $("matches").querySelectorAll("[data-choice]"):null;
+  if(buttons?.length===visible.length){
+    for(const btn of buttons){
+      const i=+btn.dataset.choice,hasOfficer=ids.has(i);
+      if(btn.disabled===hasOfficer)continue;
+      btn.disabled=hasOfficer;
+      const op=hasOfficer?"보유":"추가";
+      btn.querySelector("b").textContent=op;
+      btn.setAttribute("aria-label",who(i)+" "+op);
+    }
+    return;
+  }
+  visibleChoices=choices;
   $("matchCount").textContent=fmt(choices.length)+"명";
-  $("matches").innerHTML=(choices.slice(0,matchLimit).map(i=>resultButton(i,-1,ids.has(i))).join("")||'<p class="noMatches">검색 결과 없음</p>')+
+  $("matches").innerHTML=(visible.map(i=>resultButton(i,-1,ids.has(i))).join("")||'<p class="noMatches">검색 결과 없음</p>')+
     (choices.length>matchLimit?'<button class="moreOfficers" id="moreOfficers" type="button">더 보기</button>':"");
 }
 function clearUndo(){cleared=null;$("undoClear").hidden=true;}
@@ -95,19 +131,20 @@ function refreshRoster(){
   if(!ids.length)textMode=true;
   $("owned").textContent=ids.length+"명";
   $("edit").disabled=!ids.length&&!report&&!$("editor").hidden;
+  $("run").disabled=!ids.length||!!issues.length||!!pending;
+  if($("editor").hidden)return;
   $("asText").hidden=!ids.length;
   $("asText").textContent=textMode?"목록 보기":"텍스트 편집";
   $("textList").hidden=!textMode;
   $("nameGrid").hidden=textMode;
   $("copyList").disabled=!ids.length||!!issues.length;
   $("clearList").disabled=!roster.value.trim();
-  $("run").disabled=!ids.length||!!issues.length||!!pending;
   $("rosterNote").textContent=ids.length+"명 등록"+(repeats?" · 중복 "+repeats+"건 제외":"")+(issues.length?" · 확인 "+issues.length+"건":"");
   $("rosterNote").classList.toggle("checkNames",!!issues.length);
   $("nameGrid").innerHTML=textMode?"":ids.map(i=>'<button type="button" data-remove="'+i+'" aria-label="'+who(i)+' 명단에서 제외">'+who(i)+(pins.has(i)?'<small>'+pins.get(i)+'집단</small>':'')+'<span aria-hidden="true">×</span></button>').join("");
   $("issues").innerHTML=issues.map(x=>'<div class="fixName"><div><b>'+esc(x.token)+'</b>　'+(x.options?"동명이인":"이름 확인")+
     ' <button type="button" class="textbtn" data-skip="'+x.k+'">제외</button></div>'+(x.options||[]).map(i=>resultButton(i,x.k,ids.includes(i))).join("")+'</div>').join("");
-  findMatches();
+  findMatches(ids);
 }
 function editRoster(){
   clearUndo();$("listMessage").textContent="";

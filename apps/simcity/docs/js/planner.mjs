@@ -1,6 +1,6 @@
 import {choices,activate,removeLine,recoverLine} from './actions.mjs?v=13';
 import {Atlas,drawRestriction,land as terrainColors} from './map.mjs?v=14';
-import {byId as el,tileXY,reasons} from './data.mjs?v=14';
+import {byId as el,tileXY,reasons,W} from './data.mjs?v=14';
 import {openWorld,colors,maxRoutes,passable,cityAt,validateRoutes} from './world.mjs?v=14';
 import {storageKey,legacyKey,savePlan,readPlan,regionOptions,layout,blankLayout,emptyBoard} from './plans.mjs?v=14';
 import {changeText} from './compare.mjs?v=12';
@@ -28,7 +28,7 @@ function positionTile(){
   const popup=el('tilePopup');
   if(popup.hidden||state.selected==null||smallScreen.matches)return;
   const [x,y]=atlas.pixel(state.selected),map=el('map'),w=map.clientWidth,h=map.clientHeight;
-  if(x<0||x>w||y<0||y>h){closeTile();return;}
+  if(x<0||x>w||y<0||y>h){atlas.go(state.selected,false);return;}
   const edge=6,gap=Math.ceil(atlas.s*1.48)+2,width=popup.offsetWidth;
   const roomX=Math.max(w-x,x)-edge,roomY=Math.max(h-y,y)-edge;
   const cap=roomX<width+gap?Math.floor(roomY-gap)+'px':'';
@@ -87,14 +87,21 @@ function openTile(back=false){
   const focus=back?el('openBuild'):el('startRoute');
   (focus.hidden?el('closeTile'):focus).focus({preventScroll:true});
 }
-function cursor(t){
+function announce(id,text){
+  if(el(id).textContent!==text)el(id).textContent=text;
+}
+function cursor(t,speak=false){
   closeTile();el('hover').hidden=true;
   if(t==null)return;
-  state.selected=t;detail();atlas.render();
+  state.selected=t;
+  const summary=detail();
+  if(speak)announce('selectionStatus',summary);
+  atlas.render();
 }
 function clearSelection(restoreFocus=false){
   closeTile(restoreFocus);
   state.selected=null;
+  announce('selectionStatus','');
   el('hover').hidden=true;
   atlas.render();
 }
@@ -125,7 +132,7 @@ function placements(){
   }
   while(items.children.length>rows.length)items.lastChild.remove();
 }
-const smallScreen=matchMedia('(max-width:720px)');
+const smallScreen=matchMedia('(max-width:720px), (max-height:500px) and (max-width:1000px)');
 const directBuild=new Map([[16,'chainBuild'],[13,'fireBuild'],[15,'towerBuild'],[17,'rockBuild']]);
 let recentKind=9;
 function updateMapUI(){
@@ -150,17 +157,42 @@ function terrainPalette(){
 }
 function moveDock(){
   const p=el('tilePopup'),current=p.contains(document.activeElement)?document.activeElement:null;
+  const scroll=p.scrollTop;
   p.removeAttribute('style');
   if(smallScreen.matches)el('mapWrap').after(p);
   else el('map').after(p);
   if(!p.hidden)positionTile();
+  p.scrollTop=scroll;
   current?.focus({preventScroll:true});
+  resizeDock();
+}
+let resizeFrame;
+function resizeDock(){
+  if(resizeFrame)return;
+  resizeFrame=requestAnimationFrame(()=>{
+    resizeFrame=0;
+    const p=el('tilePopup');
+    if(p.hidden)return;
+    const [x,y]=atlas.pixel(state.selected),map=el('map');
+    if(x<12||y<12||x>map.clientWidth-12||y>map.clientHeight-12)atlas.go(state.selected,false);
+    if(smallScreen.matches)showDock();
+    else positionTile();
+  });
 }
 function showDock(){
   const p=el('tilePopup');
   if(!smallScreen.matches||p.hidden)return;
+  const view=window.visualViewport,top=view?.offsetTop??0,height=view?.height??innerHeight;
+  const map=el('map'),[,y]=atlas.pixel(state.selected);
+  // Reserve the part of the map between the selected hex and the sheet.
+  const keep=Math.max(88,map.clientHeight-y+Math.ceil(atlas.s)+8);
+  p.style.setProperty('--dock-height',Math.floor(height-keep)+'px');
+  // Leave the user's text field or pinch zoom in control of the visual viewport.
+  if(document.activeElement?.matches('input,select,textarea')||view?.scale>1)return;
   const r=p.getBoundingClientRect();
-  if(r.bottom>innerHeight||r.top<0)p.scrollIntoView({block:'nearest'});
+  const tileTop=map.getBoundingClientRect().top+y-atlas.s-8;
+  const shift=Math.max(r.bottom-top-height,Math.min(0,tileTop-top));
+  if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
 }
 function detail(){
   const {board:b,selected:t}=state;
@@ -228,15 +260,18 @@ function detail(){
       const item=node('p');item.append(node('b',names.join(' · ')),node('span',why));return item;
     }));
   }
-  el('selectionStatus').textContent=[el('popupTile').textContent,el('quota').textContent,
-    facility>2?current.name:'',hint.textContent,groups.size?el('reasonTitle').textContent:''].join(' ');
+  const description=['quota'];
+  if(!hint.hidden)description.push('tileHint');
+  if(groups.size)description.push('reasonTitle');
+  el('tilePopup').setAttribute('aria-describedby',description.join(' '));
+  return [el('popupTile').textContent,facility>2?current.name:'',...description.map(id=>el(id).textContent)].filter(Boolean).join(' · ');
 }
 function install(kind){
   const {board,selected}=state;
   if(selected==null||el('tilePopup').hidden||!choices(board,selected).includes(kind))return;
   board.add(selected,kind);
   if(!directBuild.has(kind))recentKind=kind;
-  closeTile(true);recalculate();
+  closeTile(true);recalculate(board.data.facilities[kind].name+' 설치');
 }
 function buildMenu(){
   const {board,selected}=state;
@@ -314,7 +349,7 @@ function unitControls(){
   el('unitSummary').textContent=(line?(line.slot+1)+'번 ':'새 경로 ')+'부대 조건 · '+form+' / '+ship+' · '+(unit.formation===14?'진형 강화 미적용':'강화 Lv'+unit.policyLevel);
   el('unitTarget').textContent=line?(line.slot+1)+'번 '+label(line.from)+' → '+label(line.to)+'에 적용합니다. 새 경로도 이 조건을 사용합니다.':'새 경로에 적용할 조건입니다.';
   const profile=createProfile(unit),percent=traitTotal(unit)*5;
-  el('unitMobility').textContent='실효 기동 · 육상 '+profile.baseSpeed.toFixed(3)+' / 수상 '+profile.terrain[14].speed.toFixed(3)+(percent?' · 개성 +'+percent+'%':'');
+  announce('unitMobility','실효 기동 · 육상 '+profile.baseSpeed.toFixed(3)+' / 수상 '+profile.terrain[14].speed.toFixed(3)+(percent?' · 개성 +'+percent+'%':''));
 }
 function editUnit(){
   const age=el('unitAge');
@@ -476,7 +511,9 @@ function drawList(refreshPrompt=true){
   if(refreshPrompt)prompt();
   atlas.render();
 }
-function recalculate(){
+let resultAction='';
+function recalculate(action=''){
+  resultAction=action;
   clearRouteFeedback();
   fitRequest=null;
   revision++;
@@ -516,6 +553,8 @@ function pick(tile){
 }
 function bind(){
   smallScreen.addEventListener('change',moveDock);
+  window.addEventListener('resize',resizeDock);
+  window.visualViewport?.addEventListener('resize',resizeDock);
   moveDock();
   el('restrictions').ontoggle=()=>{positionTile();if(el('restrictions').open)showDock();};
   el('mobileUndo').onclick=()=>el('undo').click();
@@ -571,7 +610,7 @@ function bind(){
   document.addEventListener('click',e=>{if(smallScreen.matches)dismissOutside(e);},true);
   el('removeFacility').onclick=()=>{
     if(!state.board.remove(state.selected))return;
-    closeTile(true);recalculate();
+    closeTile(true);recalculate('시설 삭제');
   };
   el('undo').onclick=()=>{
     if(!state.board.history.length)return;
@@ -601,12 +640,19 @@ function bind(){
   el('regions').replaceChildren(...options.map(a=>new Option(a.label,a.label)));
   const moveTo=a=>{
     fitRequest=null;el('region').value=a.label;el('region').setCustomValidity('');
-    cursor(a.center);atlas.go(a.center);
+    atlas.go(a.center);
+    el('map').focus({preventScroll:true});
+    cursor(a.center,true);revealMap();
   };
   const jump=()=>{
     const value=el('region').value.trim();
+    const xy=/^(\d{1,3})\s*[,，]\s*(\d{1,3})$/.exec(value);
+    if(xy){
+      const x=Number(xy[1]),y=Number(xy[2]),center=y*W+x;
+      if(x<W&&y<W&&data().tiles[center][0])return moveTo({label:x+','+y,center});
+    }
     const found=options.filter(a=>a.name===value||a.label===value);
-    if(!found.length){el('region').setCustomValidity('지역명을 확인하세요.');el('region').reportValidity();return;}
+    if(!found.length){el('region').setCustomValidity('지역명이나 지도 안의 좌표(예시 190,102)를 확인하세요.');el('region').reportValidity();return;}
     if(found.length===1){moveTo(found[0]);return;}
     show('이동할 지역 선택',found.map(a=>{
       const button=node('button',a.label);button.className='region-choice';
@@ -616,7 +662,7 @@ function bind(){
   };
   for(const type of ['pointerdown','wheel','keydown'])el('mapWrap').addEventListener(type,()=>{fitRequest=null;},{capture:true});
   el('region').oninput=()=>el('region').setCustomValidity('');
-  el('jump').onclick=jump;el('region').onkeydown=e=>{if(e.key==='Enter')jump();};
+  el('jump').onclick=jump;el('region').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();jump();}};
   el('close').onclick=()=>el('dialog').close();
   el('savePlan').onclick=()=>download(JSON.stringify(savePlan(state)),'삼국지14-전국배치.json');
   el('recover').onclick=()=>download(recovery,'삼국지14-복구원본.json');
@@ -640,7 +686,8 @@ function bind(){
     node('p','두 배치를 비교하려면 ‘다른 배치와 비교’를 열어 현재 배치를 고정한 뒤 시설을 바꾸세요. 모든 경로에 같은 배치가 적용됩니다. ‘고정 해제’를 누르면 현재 시설을 유지하고 다시 시설이 없을 때와 비교합니다.'),
     node('p','배치 목록에서 저장으로 파일을 내려받고 로드로 불러옵니다. 초기화는 현재 시설만 모두 지웁니다. 경로와 부대 조건, 고정한 배치는 유지되며 시설 되돌리기 한 번으로 복원할 수 있습니다.'),
     node('p','같은 부대 조건으로 두 배치를 계산합니다. 이동 칸 수가 같아도 지나가는 타일은 달라질 수 있습니다. 거리가 바뀌면 ‘상세’에서 새로 지나는 타일 수를 확인하세요. 이동 칸 수는 소요일과 다릅니다.'),
-    node('p','드래그로 이동하고 두 손가락이나 휠, ＋·−로 확대하세요. 지도에 키보드 초점을 두면 방향키로 타일을 고르고 Enter로 지정합니다. 경로와 배치는 이 브라우저에 자동 저장됩니다.')]);
+    node('p','드래그로 이동하고 두 손가락이나 휠, ＋·−로 확대하세요. 경로와 배치는 이 브라우저에 자동 저장됩니다.'),
+    node('p','지역 찾기에 지역명이나 좌표(예시 190,102)를 입력하고 Enter로 이동하세요. 지도에서 방향키로 칸을 고르고 Enter로 열면 Tab으로 경로 시작과 시설을 선택할 수 있습니다. 목표도 같은 방법으로 지정합니다. Esc는 이전 메뉴로 돌아가거나 선택을 취소합니다.')]);
 }
 async function start(){
   const response=await fetch('./data/world.json');
@@ -670,7 +717,7 @@ async function start(){
       if(p.version===5&&!p.routes.length&&!p.plan.length&&!p.removedWalls.length)emptyBoard(state.board);
     }
   }catch{pauseSaving(stored);}
-  atlas=new Atlas(el('map'),()=>state,pick,hover,cursor,updateMapUI,clearSelection);
+  atlas=new Atlas(el('map'),()=>state,pick,hover,t=>cursor(t,true),updateMapUI,clearSelection);
   worker=new Worker(new URL('./world-worker.mjs?v=12',import.meta.url),{type:'module'});
   const fail=msg=>{for(const l of state.lines){l.pending=false;l.error=msg;}drawList();el('prompt').textContent=msg;};
   worker.onerror=()=>fail('계산기를 시작할 수 없습니다. 페이지를 다시 열어 주세요.');
@@ -685,6 +732,10 @@ async function start(){
     }
     // Keep target feedback visible while an earlier route finishes calculating.
     drawList(false);
+    const active=state.lines.find(line=>line.slot===state.active);
+    const result=active?el('mobileRoute').getAttribute('aria-label'):'';
+    announce('resultStatus',[resultAction,result].filter(Boolean).join(' · '));
+    resultAction='';
   };
   worker.postMessage({world});bind();atlas.fit([0,48399]);recalculate();
 }

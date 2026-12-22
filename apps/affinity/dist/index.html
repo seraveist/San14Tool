@@ -17,13 +17,14 @@
 <script defer src="relations.js"></script>
 <script defer src="board.js"></script>
 <script defer src="app.js"></script>
+<script defer src="backup.js"></script>
 <script defer src="catalog-ui.js"></script>
 </head>
 <body>
 <header id="top"><div class="wrap">
 <div class="brand"><img src="crest.svg" width="35" height="38" alt="">삼국지14 CE <span>편성실</span></div>
 <nav class="mainnav" aria-label="주 메뉴"><a href="#planner" id="planLink" aria-current="page">편성</a><a href="#dex" id="dexLink">장수 정보</a></nav>
-<nav class="tools" aria-label="편성 도구"><span class="quiet" id="storage">자동 저장</span><button type="button" id="helpBtn">편성 기준</button><button type="button" id="reset">새 명부</button></nav>
+<nav class="tools" aria-label="편성 도구"><span class="quiet" id="storage">자동 저장</span><button type="button" id="helpBtn">편성 기준</button><button type="button" id="backupBtn" aria-haspopup="dialog">백업</button><button type="button" id="reset">새 명부</button></nav>
 </div></header>
 <main class="wrap">
 <div id="planner">
@@ -122,4 +123,18 @@
 <h3>중개</h3><p>의형제 3인 또는 결혼 2인당 1회 · 0회안은 재배치만 적용</p><p>상한 변경 시 순서 재산정 · 주력 유지 횟수는 탐색 결과 기준</p>
 <p>게임에서 맺은 관계만 완료 기록. 시나리오별 브라우저 저장 · 재검색 시 유지.</p>
 </template>
+<dialog id="backup" aria-labelledby="backupTitle">
+  <div class="between"><h2 id="backupTitle">편성실 백업</h2><form method="dialog"><button class="plain">닫기</button></form></div>
+  <p>시나리오별 명단, 편성 조건, 소속 고정과 중개 진행 기록을 한 파일에 저장합니다.</p>
+  <div id="backupSummary"></div>
+  <button class="plain" id="backupSave">백업 내려받기</button>
+  <h3><label for="backupFile">파일에서 복원</label></h3>
+  <input type="file" id="backupFile" accept=".json,application/json">
+  <p id="backupMessage" role="status" aria-atomic="true"></p>
+  <form id="restoreForm" hidden>
+    <fieldset><legend>덮어쓸 시나리오 선택</legend><div id="backupRows"></div></fieldset>
+    <p>선택한 시나리오의 현재 기록을 파일 내용으로 바꿉니다. 복원 후 편성을 다시 계산합니다.</p>
+    <button class="primary" id="restoreBackup" disabled>선택한 기록 덮어쓰기</button>
+  </form>
+</dialog>
 </body></html>

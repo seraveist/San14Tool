@@ -4,7 +4,7 @@ if(statusTag){
   const warning=document.createElement('div');
   warning.className='suite-warning';
   warning.setAttribute('role','alert');
-  warning.textContent='명단을 이 탭에서만 보관 중입니다. 이동하기 전에 명단을 복사해 두세요.';
+  warning.textContent='작업을 이 탭에서만 보관 중입니다. 이동하기 전에 편성실의 백업에서 파일을 내려받으세요.';
   document.querySelector('.suite-bar').after(warning);
   const update=()=>warning.hidden=statusTag.textContent!=='탭에서만 저장';
   new MutationObserver(update).observe(statusTag,{childList:true});

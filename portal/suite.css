@@ -1,24 +1,27 @@
 :root {
   --st-ink:#152e49; --st-sea:#136662; --st-mint:#a9dfd7; --st-fog:#ebf1f5; --st-line:#c9d7e2; --st-muted:#496077; --st-rust:#ac4325;
+  --st-control-line:#93aabe; --st-focus:#d77912;
+  --st-gap-xs:6px; --st-gap-sm:8px; --st-gap-md:12px; --st-gap-lg:16px; --st-radius:6px;
   --st-text:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --st-face:Batang,"Songti SC","Noto Serif CJK KR",serif;
   accent-color:var(--st-sea); scrollbar-color:#71869c var(--st-fog);
 }
 ::selection{background:#b6e4dc;color:var(--st-ink)}
 input,textarea{caret-color:var(--st-sea)}
-:where(a,button,input,select,summary):focus-visible{outline:3px solid #d77912;outline-offset:2px}
+:where(a,button,input,select,summary):focus-visible{outline:3px solid var(--st-focus);outline-offset:2px}
 #content:focus{outline:none}
 .suite-sr,.suite-skip:not(:focus){position:absolute;width:1px;height:1px;clip-path:inset(50%);padding:0;overflow:hidden;white-space:nowrap}
 .suite-skip:focus{position:fixed;top:6px;left:6px;background:white;color:var(--st-ink);padding:10px;z-index:200}
 .suite-warning{background:#fff1e3;color:#81391f;padding:9px 3%;font-size:.94rem}
 .suite-bar{background:var(--st-ink);color:white;font:16px/1.5 var(--st-text);word-break:keep-all}
-.suite-inner,.suite-nav,.suite-brand,.suite-tools{display:flex;align-items:center}
+.suite-inner,.suite-nav,.suite-brand,.suite-tools{display:flex;align-items:center;flex-wrap:wrap}
+.suite-brand{flex-wrap:nowrap}
 .suite-inner{width:min(1360px,94%);margin:auto;gap:clamp(18px,4vw,66px);min-height:61px}
 .suite-bar a{text-decoration:none;color:white}
 .suite-bar .suite-brand{gap:9px;font-size:1.2rem;font-weight:800;letter-spacing:-.026em}
 .suite-brand img{display:block}
 .suite-nav{align-self:stretch;gap:24px}
-.suite-nav a{display:flex;align-items:center;align-self:stretch;border-bottom:3px solid transparent;padding:3px 5px 0;color:#cfdeec;font-size:1rem;font-weight:650;white-space:nowrap}
+.suite-nav a{display:flex;align-items:center;align-self:stretch;min-height:42px;border-bottom:3px solid transparent;padding:3px 5px 0;color:#cfdeec;font-size:1rem;font-weight:650;white-space:nowrap}
 .suite-nav a[aria-current=page]{border-color:var(--st-mint);color:white}
 .suite-nav a:hover,.suite-tools button:hover:not(:disabled){color:var(--st-mint);background:transparent}
 .suite-tools{margin-left:auto;gap:18px;font-size:.92rem;color:#c1d7e3}
@@ -30,16 +33,16 @@ input,textarea{caret-color:var(--st-sea)}
 .suite-bar .suite-brand:hover{color:var(--st-mint)}
 .suite-nav a:active{background:#223f5c}
 @media(max-width:830px){
-  .suite-inner{gap:16px}
-  .suite-tools{gap:12px}
-  .suite-nav{gap:12px}
+  .suite-inner{gap:var(--st-gap-lg)}
+  .suite-tools{gap:var(--st-gap-md)}
+  .suite-nav{gap:var(--st-gap-md)}
   .suite-tools #storage{display:none}
 }
 @media(max-width:680px){
   .suite-inner,.suite-bar[data-section="simcity"] .suite-inner{min-height:0;width:94%;flex-wrap:wrap;gap:0 12px}
-  .suite-bar .suite-brand{min-height:44px;font-size:1.04rem;gap:6px}
+  .suite-bar .suite-brand{min-height:44px;font-size:1.04rem;gap:var(--st-gap-xs)}
   .suite-brand img{width:24px;height:27px}
-  .suite-nav{order:3;min-height:42px;width:100%;gap:12px}
+  .suite-nav{order:3;min-height:42px;width:100%;gap:var(--st-gap-md)}
   .suite-nav a{font-size:.95rem;justify-content:center;flex:1}
   .suite-tools,.suite-tools button{font-size:.85rem}
 }
@@ -48,25 +51,25 @@ input,textarea{caret-color:var(--st-sea)}
 /* Match the dispatch desk without altering the map's terrain or route colors. */
 .suite-bar[data-section="simcity"] ~ main{font-variant-numeric:tabular-nums;word-break:keep-all}
 .suite-bar ~ main .panel-block h2{font-size:1.25rem}
-.suite-bar ~ main .fields select{min-height:38px;font-size:.91rem;border-color:#93aabe}
+.suite-bar ~ main .fields select{min-height:38px;font-size:.91rem;border-color:var(--st-control-line)}
 .suite-bar ~ main .new-route .primary{min-height:42px}
 .suite-bar ~ main .panel-block :is(.muted,.unit-settings,.comparison){font-size:.83rem;line-height:1.55}
 .suite-bar ~ main .panel-block .fields label{font-size:.83rem}
-.suite-bar ~ main .panel-block button{border-radius:6px}
+.suite-bar ~ main .panel-block button{border-radius:var(--st-radius)}
 .suite-bar ~ main .plan-actions button{min-height:40px}
-.suite-bar ~ main #unitSettings>summary{font-size:.9rem;color:#136662}
-.suite-bar ~ main #routes button[aria-pressed=true]{border-color:#136662}
+.suite-bar ~ main #unitSettings>summary{font-size:.9rem;color:var(--st-sea)}
+.suite-bar ~ main #routes button[aria-pressed=true]{border-color:var(--st-sea)}
 .suite-bar ~ main .jump input::placeholder{color:#536b82}
 .suite-bar ~ main .jump input{width:128px}
-.suite-bar ~ main .jump button{color:#136662}
+.suite-bar ~ main .jump button{color:var(--st-sea)}
 .suite-bar ~ main .atlas .map-footer{color:#344e67}
 .suite-bar ~ main .route-block .primary:disabled{opacity:1;color:#556c7e;background:#e4ebef;border-color:#cad6df}
 .suite-bar ~ main .panel-block button:disabled{opacity:1;color:#687889}
-@media(max-width:720px){
+@media(max-width:720px), (max-height:500px) and (max-width:1000px){
   /* The two-row utility header needs one less row in the tile action sheet. */
   .suite-bar ~ main #buildMenu{grid-template-columns:repeat(4,minmax(0,1fr))}
   .suite-bar ~ main .map-wrap{height:clamp(290px,min(53svh,100svh - 390px),510px)}
-  .suite-bar ~ main .atlas-head{gap:6px}
+  .suite-bar ~ main .atlas-head{gap:var(--st-gap-xs)}
   .suite-bar ~ main .atlas-head h2{font-size:1rem}
   .suite-bar ~ main .jump input{width:104px;flex:0 1 104px}
   .suite-bar ~ main .jump input,.suite-bar ~ main .jump button{font-size:.83rem}

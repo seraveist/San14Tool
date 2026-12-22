@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/'apps/simcity/tests'))
 from browser import check
+from ux_checks import verify_map, verify_backups, measure, verify_zoom, verify_offline
 
 def coexist(chrome, url, image=None, local=True):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
@@ -141,6 +142,14 @@ def coexist(chrome, url, image=None, local=True):
                     restore()
                     shot('formation')
                 print("Independent map, rosters, scenarios, mobile views OK",flush=True)
+                verify_map(call,js,wait,go,shot)
+                verify_backups(call,js,wait,go,shot,size,Path(profile)/'backups')
+                if args.perf:measure(call,js,go,size)
+                verify_zoom(call,js,wait,go,shot)
+                if local:
+                    offline=Path(profile)/'offline.html'
+                    subprocess.run(['node','apps/affinity/scripts/standalone.cjs',str(offline)],cwd=ROOT,check=True)
+                    verify_offline(call,js,wait,offline)
         finally:
             proc.terminate()
             proc.wait(timeout=10)
@@ -179,6 +188,7 @@ if __name__=='__main__':
     parser.add_argument('--live',action='store_true')
     parser.add_argument('--redirects',action='store_true')
     parser.add_argument('--quick',action='store_true')
+    parser.add_argument('--perf',action='store_true')
     parser.add_argument('--shots',type=Path)
     args=parser.parse_args()
     if args.live:run('https://seraveist.github.io')

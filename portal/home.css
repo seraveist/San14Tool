@@ -9,19 +9,19 @@ h2{font-size:1.48rem}
 .home-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
 .tasks{display:grid;gap:20px;grid-template-rows:auto 1fr}
 section{background:#fff;border:1px solid var(--st-line);padding:23px 26px;border-radius:10px;min-width:0}
-.heading,footer,.pager{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading,footer,.pager{display:flex;align-items:center;justify-content:space-between;gap:var(--st-gap-md);flex-wrap:wrap}
 a{color:var(--st-sea);text-underline-offset:4px}
-.heading a{font-size:.94rem;font-weight:700;text-decoration:none;display:flex;gap:8px;align-items:center;min-height:34px}
+.heading a{font-size:.94rem;font-weight:700;text-decoration:none;display:flex;gap:var(--st-gap-sm);align-items:center;min-height:34px}
 .heading a:after{content:"";width:7px;height:7px;transform:rotate(45deg);border-top:2px solid;border-right:2px solid}
 .heading a:hover{text-decoration:underline}
 .lookup .heading a,.tasks .heading a{min-height:40px}
 p{margin:12px 0 20px;line-height:1.7;color:var(--st-muted)}
 small,.ranking,footer{color:var(--st-muted);font-size:.9rem}
-button,input,select{font:inherit;color:inherit;border:1px solid #93aabe;border-radius:6px;background:white;padding:8px 14px;min-height:42px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--st-control-line);border-radius:var(--st-radius);background:white;padding:8px 14px;min-height:42px}
 button,select{cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 button:hover:not(:disabled),select:hover{background:#e5f4ef}
-form{display:flex;gap:8px;margin:16px 0 12px}
+form{display:flex;gap:var(--st-gap-sm);margin:16px 0 12px}
 input{min-width:0;flex:1}
 input::placeholder{color:#5c7186}
 form button{padding-inline:24px;color:white;background:var(--st-sea);font-weight:700;border-color:var(--st-sea)}
@@ -29,7 +29,14 @@ form button:hover:not(:disabled){background:#0c514d}
 .ranking{margin-bottom:9px}
 .ranking label{flex:none}
 select{padding:5px 8px;min-height:36px;margin-left:4px;color:var(--st-ink)}
-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;overflow-wrap:anywhere}
+.lookup{container-type:inline-size}
+@container (max-width:16rem){
+  .lookup form{flex-wrap:wrap}
+  .lookup input,.lookup form button{flex-basis:100%}
+  .lookup th:first-child{width:27%}
+  .lookup td b{display:none}
+}
 th{background:#eef4f7;font-size:.88rem;color:var(--st-muted);padding:8px 0}
 th:first-child{width:36%;text-align:left;padding-left:12px}
 td{border-bottom:1px solid #dfe8ee;font-size:.95rem;position:relative;padding:0}
@@ -55,7 +62,7 @@ td b,.brothers b{font:700 18px var(--st-face);color:var(--st-rust);border:1px so
 .map-preview img{transition:transform .2s ease-out}
 @media(prefers-reduced-motion:no-preference){.map-preview:hover img{transform:scale(1.035)}}
 footer{padding:20px 0 30px}
-@media(max-width:1000px){section{padding:18px}.home-layout{grid-template-columns:1.18fr 1fr}.roster-art{gap:16px;padding:12px}.brothers{gap:12px}}
+@media(max-width:1000px){section{padding:18px}.home-layout{grid-template-columns:1.18fr 1fr}.roster-art{gap:var(--st-gap-lg);padding:12px}.brothers{gap:var(--st-gap-md)}}
 @media(max-width:830px){.home-layout{grid-template-columns:1fr}.tasks{grid-template-columns:1fr 1fr;grid-template-rows:auto}.roster-art{flex-wrap:wrap}.heading a{min-height:42px}td a{min-height:48px}}
 @media(max-width:680px){.tasks{grid-template-columns:1fr}.home-layout,.tasks{gap:14px}h1{font-size:1.55rem;margin-bottom:15px}h2{font-size:1.27rem}section{padding:12px 14px 16px}th:first-child{width:32%;padding-left:4px}th,td,td a{font-size:.84rem}td a{gap:5px;padding-left:2px}td b{width:22px;height:24px;font-size:15px}form{margin:8px 0}.pager button,select{min-height:42px}footer{font-size:.8rem}footer a{flex:none}}
-@media(max-width:410px){td b{display:none}th:first-child{width:29%}th,td{font-size:.78rem}.roster-art{gap:12px}.brothers b{height:34px;width:32px;font-size:20px}.brothers:before{top:16px}.roster-art small{font-size:.78rem}}
+@media(max-width:410px){td b{display:none}th:first-child{width:29%}th,td{font-size:.78rem}.roster-art{gap:var(--st-gap-md)}.brothers b{height:34px;width:32px;font-size:20px}.brothers:before{top:16px}.roster-art small{font-size:.78rem}}

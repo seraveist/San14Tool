@@ -37,7 +37,7 @@ for(const section of ['home','affinity','simcity']){
     '<link rel="stylesheet" href="'+prefix+'suite.css"><script defer src="'+prefix+'suite.js"></script></head>');
   if(section==='simcity'){
     html=html.replace('https://github.com/seraveist/SAN14-Simcity','https://github.com/seraveist/San14Tool/tree/main/apps/simcity')
-      .replace('./seal.svg','../crest.svg').replace('#203c36','#152e49').replace('지역명 입력','지역명')
+      .replace('./seal.svg','../crest.svg').replace('#203c36','#152e49')
       .replace('<main>', '<main id="content" tabindex="-1"><h1 class="suite-sr">건설 지도</h1>');
   }
   if(section==='affinity')html=html.replace('<main class="wrap">','<main class="wrap" id="content" tabindex="-1">');

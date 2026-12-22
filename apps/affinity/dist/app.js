@@ -4,11 +4,14 @@ let viewKey="final",executing=false,progress=0,override=null,drag=null,activeSce
 let storageOK=true;
 const storageName=s=>"san14:dispatch:v21.1:"+s;
 const goodBond=b=>b&&["oath","marriage"].includes(b.kind)&&Array.isArray(b.ids)&&b.ids.length===(b.kind==="oath"?3:2)&&b.ids.every(i=>Number.isInteger(i)&&has(officers,i));
-function save(){
+function currentDraft(){
   const chosen=report&&routeNow();
   const resume=chosen&&(executing||override)&&signature()===searchKey?{index:chosen.index,choices:chosen.choices,progress,executing,
     issued:chosen.steps.map(s=>s.bond),view:viewKey}:null;
-  const draft={text:roster.value,count:count.value,pins:[...pins],mode:mode.value,cap:cap.value,done,resume};
+  return {text:roster.value,count:count.value,pins:[...pins],mode:mode.value,cap:cap.value,done,resume};
+}
+function save(){
+  const draft=currentDraft();
   try{
     localStorage.setItem(storageName(activeScene),JSON.stringify(draft));
     localStorage.setItem(storageName("scene"),activeScene);
@@ -36,6 +39,7 @@ function warn(text){
   if(text&&$("warning").getBoundingClientRect().bottom<0)$("warning").scrollIntoView({block:"center"});
 }
 function activity(text=""){
+  $("backupBtn").disabled=!!text;
   $("progress").hidden=!text;$("status").textContent=text;
   $("run").textContent=report?"재검색":"자동 편성";
   mode.disabled=!!text||executing;

@@ -33,6 +33,8 @@ node scripts/build.mjs
 python scripts/test-site.py --chrome 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 ```
 
+[화면 검사](../scripts/ux_checks.py)는 실제 키 입력과 터치, Chrome 접근성 정보, 200% 확대, 파일 내려받기와 복원 실패를 확인한다. 로컬에서는 한 파일짜리 오프라인 편성실도 생성해 계산과 검색을 점검한다. 성능은 `--perf`를 붙이면 폭 390px, CPU 4배 감속 조건에서 별도로 출력한다. 테스트 명단과 파일은 임시 프로필 안에만 남는다.
+
 로컬에서만 원본 대조를 추가하는 경우 지도 검사 전에 별도 PowerShell 세션에서 아래 경로를 지정한다. 이 명령의 시작 위치는 **San14Tool 루트**다. 개인 자료는 저장소에 넣지 않는다.
 
 ```powershell
@@ -50,6 +52,8 @@ python scripts/test-site.py --chrome 'C:/Program Files/Google/Chrome/Application
 ```
 
 ## 기존 주소와 저장 데이터
+
+- 편성실 백업은 `san14-dispatch` 버전 1이다. `scenarios` 안에 작업한 01·06 초안만 넣고, 선택한 시나리오 키만 복원한다. 2MiB와 시나리오당 입력 10,000개를 상한으로 둔다. 명단에 확인할 이름이 있으면 복원 후 편집 화면에서 해결한다. 기존 브라우저 자동 저장과 지도 파일 버전은 그대로다.
 
 - [이전 편성실](https://seraveist.github.io/SAN14-Affinity/)은 [편성실](https://seraveist.github.io/San14Tool/affinity/)로 보낸다. `#dex?id=147` 같은 주소 조각과 검색 문자열을 보존한다.
 - [이전 건설 지도](https://seraveist.github.io/SAN14-Simcity/)는 [독립 지도](https://seraveist.github.io/San14Tool/simcity/)로 보낸다. 기존 첫 페이지와 `index.html` 링크에 대응한다.

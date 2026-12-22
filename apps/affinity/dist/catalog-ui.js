@@ -29,7 +29,6 @@
     const key=JSON.stringify([activeScene,done]);
     if(key!==version){
       index=SAN14.makeCatalog(db,activeScene,done);version=key;
-      $("dxOptions").innerHTML=index.ids.slice().sort(index.named).map(i=>'<option value="'+who(i)+'">#'+i+' · '+stats(i)+'</option>').join("");
     }
     held=new Set(readRoster().ids);
     dirty=!!report&&signature()!==searchKey;
@@ -92,6 +91,11 @@
       page=Math.max(1,Math.floor(catalogRows().indexOf(tab==="traits"?item:form)/size)+1);
     }
   }
+  function prepareNames(){
+    // Names and base stats are shared by the scenarios. Build these 1,000 options only on demand.
+    if(!$("dxOptions").childElementCount)$("dxOptions").innerHTML=index.ids.slice().sort(index.named).map(i=>'<option value="'+who(i)+'">#'+i+' · '+stats(i)+'</option>').join("");
+  }
+  root.addEventListener("focusin",e=>{if(e.target.getAttribute("list")==="dxOptions")prepareNames();});
   function filters(){
     const all=tab==="officers";
     $("dxFilterToggle").hidden=!all;
@@ -132,7 +136,7 @@
     rows.map(i=>{
       const u=index.people.get(i),active=selected===i,location=homeLabel(i);
       return '<tr data-row="'+i+'" class="'+(active?"dxactive":"")+'"><th scope="row">'+
-        pick('data-person-dx="'+i+'"',who(i)+(location?'<small>'+location+'</small>':""),"dxwho",'aria-pressed="'+active+'"')+'</th>'+
+        pick('data-person-dx="'+i+'"','<span>'+displayName(i)+'</span>'+(location?'<small>'+location+'</small>':""),"dxwho",'aria-pressed="'+active+'"')+'</th>'+
         statKeys.map(k=>'<td class="'+(u.stats[k]>=90?'high':'')+'">'+u.stats[k]+'</td>').join("")+
         '<td><div class="rowtraits">'+u.traits.map(t=>'<span class="t-'+db.ceTraits.traits[t]?.color+'">'+t+'</span>').join("")+'</div></td>'+
         '<td><label class="check"><input type="checkbox" data-compare="'+i+'" aria-label="'+who(i)+' 비교" '+(compare.includes(i)?"checked":"")+'></label></td></tr>';
@@ -368,6 +372,7 @@
     $("planLink").setAttribute("aria-current",active?"false":"page");
     $("dexLink").setAttribute("aria-current",active?"page":"false");
     $("reset").hidden=active;
+    $("backupBtn").hidden=active;
     if(!active)document.title="출진 명부 · 삼국지14 CE 편성실";
   }
   function navigate(){

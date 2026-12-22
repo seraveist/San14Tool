@@ -28,7 +28,7 @@ function namesRow(t,who){
    const marks=v.from.slice().sort((a,b)=>a[1]-b[1]).map(([,a])=>'<i class="type'+a+'"></i>').join('');
    const rest=v.from.filter(x=>x[1]===1).length;
    const aria=who(v.id)+', 관계 효과 +'+v.r+'%, 신규 '+rest+'명'+(pins.has(v.id)?', '+pins.get(v.id)+'집단 고정':'')+', 상세 보기';
-   return '<button type="button" class="seat'+pinClass(v.id,t.label)+'" draggable="true" data-person="'+v.id+'" data-slot="'+k+'" aria-pressed="false" aria-controls="inspect-'+t.label+'" aria-label="'+aria+'"><strong>'+who(v.id)+'</strong>'+pinMark(v.id,t.label)+
+   return '<button type="button" class="seat'+pinClass(v.id,t.label)+'" draggable="true" data-person="'+v.id+'" data-slot="'+k+'" aria-pressed="false" aria-controls="inspect-'+t.label+'" aria-label="'+aria+'"><strong>'+displayName(v.id)+'</strong>'+pinMark(v.id,t.label)+
    '<span class="points">+'+v.r+'%</span><span class="markers" aria-hidden="true">'+marks+'</span></button>';
  }).join('');
  return '<div class="seats" role="group" aria-label="'+t.label+'집단 주력 선택">'+seats+'</div><div class="fan">'+trunk(t)+'</div>';

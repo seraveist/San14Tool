@@ -1,13 +1,18 @@
 const $=id=>document.getElementById(id);
 const perPage=7;
 let all=[],matches=[],page=0;
+const sorted=new Map();
 const sortName=new Intl.Collator('ko',{numeric:true});
 const officer=id=>'affinity/#dex?id='+id;
 function paint(){
   const q=$('query').value.trim().replace(/^#/,'');
   const key=Number($('sort').value);
-  matches=all.filter(r=>/^\d+$/.test(q)?r[0]===Number(q):r[1].includes(q));
-  matches.sort((a,b)=> (key===1?0:b[key]-a[key])||sortName.compare(a[1],b[1]));
+  if(all.length&&!sorted.has(key))sorted.set(key,all.slice().sort((a,b)=>
+    (key===1?0:b[key]-a[key])||sortName.compare(a[1],b[1])));
+  const rows=sorted.get(key)||all;
+  const id=/^\d+$/.test(q)?Number(q):null;
+  matches=q?rows.filter(r=>id!==null?r[0]===id:r[1].includes(q)):rows;
+  page=Math.min(page,Math.max(0,Math.ceil(matches.length/perPage)-1));
   $('matches').textContent=matches.length?'장수 '+matches.length.toLocaleString('ko')+'명':'해당 장수가 없습니다. 이름이나 번호를 확인하세요.';
   const frag=document.createDocumentFragment();
   for(const r of matches.slice(page*perPage,(page+1)*perPage)){
