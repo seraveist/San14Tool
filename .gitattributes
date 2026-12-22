@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+*.gz binary
+apps/simcity/tests/support/unicorn_x86.js -text

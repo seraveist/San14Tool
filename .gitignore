@@ -1,0 +1,9 @@
+_site/
+__pycache__/
+node_modules/
+*.dmp
+*.bin.gz
+*.log
+.DS_Store
+.impeccable/
+test-results/
